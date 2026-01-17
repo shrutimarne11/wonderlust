@@ -10,31 +10,51 @@ module.exports.index=async (req,res)=>{
     res.render("listings/new.ejs")
 };
 
+// module.exports.showListings = async (req, res) => {
+//   try {
+//     let { id } = req.params;
+//     let listing = await Listing.findById(id)
+//     .populate({
+//       path:"reviews" ,
+//       populate:{
+//         path:"author"
+//       },
+//     })
+//     .populate("Owner");
+//     if(!listing){
+//       req.flash("error","Listings you requested for does not exit");
+//       res.redirect("/listings");
+//     }
+//     if (!listing) {
+//       return res.status(404).send("Listing not found");
+//     }
+//     console.log(listing);
+//     res.render("listings/show", { listing });
+//   } catch (err) {
+//     console.log(err);
+//     res.status(500).send("Something went wrong");
+//   }
+// };
+
+
 module.exports.showListings = async (req, res) => {
-  try {
-    let { id } = req.params;
-    let listing = await Listing.findById(id)
+  let { id } = req.params;
+
+  const listing = await Listing.findById(id)
     .populate({
-      path:"reviews" ,
-      populate:{
-        path:"author"
-      },
+      path: "reviews",
+      populate: { path: "author" },
     })
     .populate("Owner");
-    if(!listing){
-      req.flash("error","Listings you requested for does not exit");
-      res.redirect("/listings");
-    }
-    if (!listing) {
-      return res.status(404).send("Listing not found");
-    }
-    console.log(listing);
-    res.render("listings/show", { listing });
-  } catch (err) {
-    console.log(err);
-    res.status(500).send("Something went wrong");
+
+  if (!listing) {
+    req.flash("error", "Listing you requested does not exist");
+    return res.redirect("/listings"); // ✅ STOP execution
   }
+
+  res.render("listings/show", { listing });
 };
+
 
 module.exports.createListing = async(req,res,next)=>{
 
@@ -71,7 +91,7 @@ module.exports.renderEditForm =async (req,res)=>{
     const listing = await Listing.findById(id);
     if(!listing){
       req.flash("error","Listing you requested for does not exit");
-      res.redirect("/listings");
+       return res.redirect("/listings");
     }
 
     let originalImageUrl = listing.image.url;

@@ -16,7 +16,7 @@ router
     isLoggedIn,
     upload.single('listing[image]'),
     validateListing,
-    isLoggedIn,
+    //isLoggedIn,
   
       wrapAsync(listingController.createListing)
   );

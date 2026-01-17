@@ -63,7 +63,8 @@ const sessionOptions = {
     store,
     secret : process.env.SECRET,
     resave : false,
-    saveUninitialized : true,
+    // saveUninitialized : true,
+    saveUninitialized : false,
     cookie:{
         express: Date.now() +7 *24 *60 *60 *1000,// session will store cookie for 7 days 
         maxAge:7 *24 *60 *60 *1000,
@@ -79,6 +80,18 @@ app.use(session(sessionOptions));
 app.use(flash());
 
 
+app.use((req, res, next) => {
+    res.locals.currUser = req.user;
+    next();
+});
+
+
+
+
+
+
+
+
 app.use(passport.initialize());
 app.use(passport.session());
 passport.use(new LocalStrategy(User.authenticate()));
@@ -86,6 +99,14 @@ passport.use(new LocalStrategy(User.authenticate()));
 
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
+
+// 🔥 THIS IS THE MISSING PART 🔥
+app.use((req, res, next) => {
+  res.locals.currUser = req.user;      // ✅ NOW EJS KNOWS currUser
+  res.locals.success = req.flash("success");
+  res.locals.error = req.flash("error");
+  next();
+});
 
 app.use((req,res,next) =>{
     res.locals.success = req.flash("success");
